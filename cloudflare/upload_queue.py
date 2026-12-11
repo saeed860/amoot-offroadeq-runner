@@ -55,7 +55,6 @@ def main():
     token = os.getenv("RUNNER_ADMIN_TOKEN") or getpass.getpass("Cloudflare RUNNER_ADMIN_TOKEN: ")
     if not token:
         p.error("admin token is required")
-    base = args.url.rstrip("")
     base = args.url.rstrip("/")
     root = base + "/v1/jobs/" + args.job_id
     try:
