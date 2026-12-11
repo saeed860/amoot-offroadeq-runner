@@ -6,6 +6,7 @@ on:
     paths:
       - "runner.py"
       - ".github/workflows/validate.yml"
+      - "cloudflare/**"
 jobs:
   validate:
     runs-on: ubuntu-latest
