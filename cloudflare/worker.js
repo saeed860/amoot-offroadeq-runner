@@ -44,7 +44,7 @@ export default {
       return json({ ok: true, job_id: jobId, expected_batches: expectedBatches }, 201);
     }
 
-    const match = url.pathname.match(/^\\/v1\\/jobs\\/([a-zA-Z0-9_-]{1,64})(?:\\/batches\\/(\\d{1,4}))?$/);
+    const match = url.pathname.match(/^\/v1\/jobs\/([a-zA-Z0-9_-]{1,64})(?:\/batches\/(\d{1,4}))?$/);
     if (!match) return json({ error: "not_found" }, 404);
     const [, jobId, batchText] = match;
     const metaKey = `amoot:v1:job:${jobId}:meta`;
