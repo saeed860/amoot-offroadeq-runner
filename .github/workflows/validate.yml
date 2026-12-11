@@ -16,8 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Syntax check
-        run: python -m py_compile runner.py
+      - name: Python syntax check
+        run: python -m py_compile runner.py cloudflare/upload_queue.py
       - name: Worker syntax check
         run: node --check cloudflare/worker.js
       - name: Offline queue test
