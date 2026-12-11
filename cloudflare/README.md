@@ -21,3 +21,12 @@ One KV value per batch (up to 50 SKUs) plus one job metadata value. This avoids 
 
 ## Deployment status
 Source only. Not deployed and not connected to the OffroadEq probe Worker. The dedicated KV namespace is not modified by this source file.
+
+## Local uploader
+`upload_queue.py` uploads prepared batch files from a private local folder to this Worker. It prompts for `RUNNER_ADMIN_TOKEN` without echoing it, unless the environment variable is set. Do not put the token in shell history or commit it.
+
+```bash
+python cloudflare/upload_queue.py data/queue --job-id amoot-initial-20261211
+```
+
+The uploader is restart-friendly: if the job already exists with the same batch count, it overwrites the same batch keys safely. It retries transient HTTP 429/5xx and network errors. It uploads only the private SKU queue; it does not contact OffroadEq.
