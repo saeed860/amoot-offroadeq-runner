@@ -1,21 +1,34 @@
 # Amoot OffroadEq Runner
 
-Private-data-safe automation scaffold for Amoot's approved OffroadEq price research.
+Public, data-safe code repository for preparing and validating Amoot's private price-research queue.
 
 ## Security boundary
 - This repository is public. Never commit credentials, session cookies, access tokens, customer data, Amoot product exports, SKU lists, or extracted prices.
-- Runtime credentials belong in GitHub Actions Secrets or Cloudflare Worker Secrets.
-- Product inputs and price results must stay in the approved private storage.
-- The runner must use only the access method and API/interface explicitly approved by OffroadEq.
-- It must never create quotes, carts, orders, checkouts, or transactions.
+- Keep source CSVs, generated queues, manifests, and results on a private device or approved private storage.
+- Runtime credentials belong only in approved secret storage; never print them.
+- Use only an access method explicitly approved by OffroadEq.
+- Never create quotes, carts, orders, checkouts, or transactions.
 
-## Intended processing rules
-- Input is Amoot's private product list; it is not stored in this repository.
+## Implemented capability
+The `prepare` command works entirely offline:
+- Reads a private Amoot CSV.
+- Normalizes part numbers and removes duplicate SKUs.
+- Splits unique SKUs into numbered batches (default 50).
+- Writes a private manifest with row counts and queued statuses.
+- Makes no network requests and does not update Amoot.
+
+Example (run locally; never upload the CSV or output directory):
+```bash
+python runner.py prepare /path/to/private-amoot.csv --sku-column part_number --batch-size 50 --out-dir data/queue
+```
+Generated `data/` files are ignored by Git.
+
+## Future approved adapter rules
 - Only offers with quantity greater than zero are eligible.
 - OEM/list price is reference information, not a purchasable offer.
 - Existing Amoot products: update price only. Missing products: report only; do not create them.
-- Proposed formula: offer price × 1.65, then convert USD to IRR using the approved daily USDT/IRR source.
-- Do not publish or apply prices until the offer-selection policy and output destination are configured.
+- Proposed calculation: eligible offer price × 1.65, then USD × approved daily USDT/IRR rate.
+- Do not apply or publish prices until offer-selection policy and destination are configured.
 
-## Current status
-Scaffold only. No OffroadEq requests are made by this repository yet. Add the approved integration contract before enabling scheduled execution.
+## Not enabled
+No OffroadEq requests, login automation, scraping, quote operations, or Amoot writes are implemented. Add an approved integration contract before enabling retrieval.
