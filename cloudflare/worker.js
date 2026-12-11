@@ -4,7 +4,7 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 const safeId = (value) => /^[a-zA-Z0-9_-]{1,64}$/.test(value);
-const safeSku = (value) => typeof value === "string" && /^[A-Za-z0-9._-]{1,64}$/.test(value.trim());
+const safeSku = (value) => typeof value === "string" && /^[\\x21-\\x7E]{1,64}$/.test(value.trim());
 
 async function authorized(request, env) {
   const expected = env.RUNNER_ADMIN_TOKEN;
