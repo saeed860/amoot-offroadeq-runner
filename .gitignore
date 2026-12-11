@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.csv
+*.tsv
+*.jsonl
+*.sqlite
+*.db
+data/
+results/
+exports/
+secrets/
+__pycache__/
+.venv/
