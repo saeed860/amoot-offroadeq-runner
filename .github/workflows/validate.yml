@@ -18,3 +18,11 @@ jobs:
           python-version: "3.12"
       - name: Syntax check
         run: python -m py_compile runner.py
+      - name: Offline queue test
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'part_number\n5P1948\n5P1948\n000-5251\n\n' > "$tmp/input.csv"
+          python runner.py prepare "$tmp/input.csv" --batch-size 2 --out-dir "$tmp/queue"
+          test -f "$tmp/queue/manifest.json"
+          test "$(find "$tmp/queue" -name 'batch-*.txt' | wc -l)" -eq 1
+          python -c "import json,sys; m=json.load(open(sys.argv[1])); assert m['unique_skus']==2 and m['duplicate_rows']==1 and m['batch_count']==1" "$tmp/queue/manifest.json"
