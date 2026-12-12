@@ -12,7 +12,7 @@ from pathlib import Path
 
 
 def norm_sku(value):
-    return re.sub(r"\\s+", "", (value or "").strip()).upper()
+    return re.sub(r"\s+", "", (value or "").strip()).upper()
 
 
 def decimal_value(value, field):
