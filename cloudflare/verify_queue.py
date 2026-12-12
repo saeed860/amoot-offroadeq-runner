@@ -71,6 +71,7 @@ def main():
     base = args.url.rstrip("/")
     all_skus = []
     package_reports = []
+    package_sku_cache = {}
     try:
         for package_no in range(1, args.packages + 1):
             job_id = f"{args.prefix}-{package_no:02d}"
@@ -92,6 +93,7 @@ def main():
                 package_skus.extend(skus)
             if int(meta.get("package_skus", -1)) != len(package_skus):
                 raise RuntimeError(f"{job_id}: package SKU count mismatch")
+            package_sku_cache[job_id] = list(package_skus)
             package_reports.append({
                 "job_id": job_id,
                 "expected_batches": expected_batches,
@@ -110,11 +112,7 @@ def main():
         args.out_dir.mkdir(parents=True, exist_ok=True)
         for report in package_reports:
             job_id = report["job_id"]
-            root = f"{base}/v1/jobs/{job_id}"
-            skus = []
-            for batch_no in range(1, report["expected_batches"] + 1):
-                batch = request_json(f"{root}/batches/{batch_no}", token)
-                skus.extend(batch["skus"])
+            skus = package_sku_cache[job_id]
             (args.out_dir / f"{job_id}.txt").write_text("\n".join(skus) + "\n", encoding="utf-8")
 
         manifest = {
