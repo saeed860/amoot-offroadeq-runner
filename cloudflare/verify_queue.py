@@ -6,6 +6,7 @@ perform price lookups, or write to the Amoot product database.
 """
 import argparse
 import getpass
+import http.client
 import json
 import os
 import re
@@ -33,7 +34,7 @@ def request_json(url, token):
         }
     )
     last_error = None
-    for attempt in range(4):
+    for attempt in range(7):
         try:
             with urllib.request.urlopen(req, timeout=45) as response:
                 return json.loads(response.read().decode("utf-8"))
@@ -44,10 +45,10 @@ def request_json(url, token):
                 time.sleep(min(2 ** attempt, 12))
                 continue
             raise RuntimeError(f"HTTP {exc.code}: {detail}") from exc
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError, OSError) as exc:
             last_error = exc
             time.sleep(min(2 ** attempt, 12))
-    raise RuntimeError(f"request failed after retries: {last_error}")
+    raise RuntimeError(f"request failed after 7 attempts: {last_error}")
 
 
 def main():
