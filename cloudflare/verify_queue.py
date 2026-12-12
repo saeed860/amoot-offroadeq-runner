@@ -24,7 +24,13 @@ PACKAGE_COUNT = 11
 def request_json(url, token):
     req = urllib.request.Request(
         url, method="GET",
-        headers={"Authorization": "Bearer " + token, "Accept": "application/json"}
+        headers={
+            "Authorization": "Bearer " + token,
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (Linux; Android 16; A142) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "Accept-Language": "en-US,en;q=0.9",
+            "Cache-Control": "no-cache",
+        }
     )
     last_error = None
     for attempt in range(4):
