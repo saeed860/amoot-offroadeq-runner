@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 def normalize_sku(value):
-    return re.sub(r"\\s+", "", (value or "").strip()).upper()
+    return re.sub(r"\s+", "", (value or "").strip()).upper()
 
 def read_skus(csv_path, column):
     total = invalid = duplicates = 0
