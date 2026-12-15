@@ -136,6 +136,25 @@ def main():
         writer.writeheader()
         writer.writerows(offers)
 
+    # Adapter format consumed by reconcile_prices.py. Every warehouse offer
+    # remains a separate row; reconciliation flags multi-offer SKUs as ambiguous.
+    feed_fields = ["sku", "price", "quantity", "currency", "warehouse",
+                   "condition", "searched_sku", "source_url"]
+    with (args.out_dir / "reconciliation-feed.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=feed_fields)
+        writer.writeheader()
+        for offer in offers:
+            writer.writerow({
+                "sku": offer["partNumber"],
+                "price": offer["unitPriceUSD"],
+                "quantity": offer["quantity"],
+                "currency": "USD",
+                "warehouse": offer["warehouse"],
+                "condition": offer["condition"],
+                "searched_sku": offer["searchedSku"],
+                "source_url": offer["sourceUrl"]
+            })
+
     summary = {
         "created_at": datetime.now(timezone.utc).isoformat(),
         "captured_pages": len(pages),
@@ -155,7 +174,7 @@ def main():
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("PASS: parsed local capture; no network or Amoot writes")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    print(f"Outputs: {args.out_dir}/offroadeq-offers.json, .csv, offroadeq-parse-summary.json")
+    print(f"Outputs: {args.out_dir}/offroadeq-offers.json, offroadeq-offers.csv, reconciliation-feed.csv, offroadeq-parse-summary.json")
     return 0
 
 
