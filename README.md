@@ -59,3 +59,27 @@ Rules:
 - No prices are published or applied. Review `data/reconciliation/` before any separate approval or implementation.
 
 Outputs: `proposed-updates.csv`, `missing-from-amoot.csv`, `ambiguous-offers.csv`, `out-of-stock.csv`, `duplicate-amoot-skus.csv`, `rejected-feed-rows.csv`, and `reconciliation-summary.json`. All generated data stays local and is ignored by Git.
+
+## Parse an existing private OffroadEq capture (offline)
+
+The parser consumes a locally held `offroadeq-search-results.json`; do not upload that file to this public repository.
+
+```bash
+python parse_offroadeq_results.py /path/to/private/offroadeq-search-results.json
+```
+
+It writes to `data/offroadeq-parsed/`:
+- `offroadeq-offers.csv/json`: full offer records, with each warehouse and condition retained separately.
+- `reconciliation-feed.csv`: adapter format for `reconcile_prices.py` (USD offer price, positive inventory, exact part/variant SKU).
+- `offroadeq-parse-summary.json`: capture coverage, blank pages, offer counts, and variant counts.
+
+Then reconcile locally, using the private Amoot export and a separately verified current USDT/IRR rate:
+
+```bash
+python reconcile_prices.py /path/to/private-amoot-export.csv data/offroadeq-parsed/reconciliation-feed.csv \
+  --amoot-sku-column sku --amoot-price-column price \
+  --feed-sku-column sku --price-column price --qty-column quantity --currency-column currency \
+  --markup 1.65 --usdt-irr-rate VERIFIED_CURRENT_RATE
+```
+
+Every warehouse offer remains a separate feed row. If a SKU has multiple positive-stock offers, reconciliation marks it ambiguous and withholds its proposal; it does not select the cheapest or merge variant prices. A variant is reconciled only against its exact part number. Missing SKUs are reported, never created. OEM/list prices are never used as offers. All steps are offline and report-only.
