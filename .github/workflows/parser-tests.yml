@@ -1,0 +1,27 @@
+name: Parser tests
+
+on:
+  push:
+    paths:
+      - "parse_offroadeq_results.py"
+      - "tests/**"
+      - ".github/workflows/parser-tests.yml"
+  pull_request:
+    paths:
+      - "parse_offroadeq_results.py"
+      - "tests/**"
+      - ".github/workflows/parser-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  parser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run parser unit tests
+        run: python -m unittest discover -s tests -v
